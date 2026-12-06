@@ -249,9 +249,10 @@ def describe(info: BuildInfo, targets: list[Target]) -> str | None:
 
 
 def needs_for(info: BuildInfo, targets: list[Target]) -> list[str]:
-    """The needs describe names for `targets`, in its order (RUST, CMAKE, COMPILER, FORTRAN), from the same
-    requirements: only what's proven, so [] when the sdist proves none."""
-    found = {NEEDS.get(canonicalize_name(r.name)) for r in requires_for(info, targets)[:SHOWN]}
+    """The needs describe names for `targets`, in its order (RUST, CMAKE, COMPILER, FORTRAN): only what's proven,
+    so [] when the sdist proves none. Every requirement counts, not only the first SHOWN the text line has room
+    for."""
+    found = {NEEDS.get(canonicalize_name(r.name)) for r in requires_for(info, targets)}
     if info.fortran:
         found.add(FORTRAN)
     return [need for need in (RUST, CMAKE, COMPILER, FORTRAN) if need in found]

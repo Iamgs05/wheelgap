@@ -2129,12 +2129,28 @@ def test_needs_for(requires, backend, fortran, expected):
         assert need in (describe(bi, LINUX) or "")
 
 
-def test_needs_for_reads_the_requirements_describe_shows():
-    # Past build.SHOWN requirements, describe says "and N more" and names no need from them: nor does needs_for.
+def test_needs_for_reads_requirements_past_the_ones_describe_shows():
+    # Past build.SHOWN requirements, describe says "and N more" to keep the line short. JSON has room: the need
+    # is still named, as --fix's build_packages.needs names it.
     reqs = [f"plain-{i}" for i in range(build.SHOWN)] + ["maturin"]
     bi = info(reqs)
-    assert build.needs_for(bi, LINUX) == []
+    assert build.needs_for(bi, LINUX) == [build.RUST]
     assert "Rust" not in (describe(bi, LINUX) or "") and "and 1 more" in (describe(bi, LINUX) or "")
+
+
+def test_cli_build_needs_without_a_build_system_table(capsys, tmp_path, fake_pypi, fake_files):
+    # A setup.py-only sdist: there are no requirements to list, but its meson.build still proves Fortran.
+    data = sdist(
+        tmp_path,
+        member("nowheels-0.9/setup.py", b"setup(ext_modules=[])\n"),
+        member("nowheels-0.9/meson.build", b"project('nowheels', 'c', 'fortran')\n"),
+        name="nowheels-0.9.tar.gz",
+    )
+    fake_files.files["nowheels-0.9.tar.gz"] = data
+    _, out, _ = run(capsys, uv_lock(tmp_path, sha256=sha(data)), *TARGETS, "--explain", "--build-info", "--json")
+    package = json.loads(out)["packages"][0]
+    assert package["build_requires"] is None
+    assert package["build_needs"] == {"linux-x86_64": ["a Fortran compiler"], "win-amd64": ["a Fortran compiler"]}
 
 
 def test_cli_explain_and_fix_with_fortran_sdist(capsys, tmp_path, fake_pypi, fake_files):

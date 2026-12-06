@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `--explain --build-info --json` now gives each package `build_needs`: for each target that builds it from source, the needs its text `build needs` line names (`a Rust toolchain`, `CMake and a C/C++ compiler`, `a C/C++ compiler`, `a Fortran compiler`), such as `{"musl-armv7l": ["a C/C++ compiler", "a Fortran compiler"]}`, so a Fortran need found in the sdist's `meson.build` or `CMakeLists.txt` can be read without parsing the text; `null` when there's no source build or no answer (#963, thanks [@Iamgs05](https://github.com/Iamgs05))
+
 ## 0.19.0 (2026-12-06)
 
 - The Claude Code plugin has a `PreToolUse` hook: before the agent runs a plain `uv add`, `uv pip install`, `pip install`, `poetry add` or `pdm add` of package names (or `NAME==VERSION` pins), it checks them for the project's Pythons and targets (from `[tool.wheelgap]`, else `--suggest-targets`) and tells the agent about wheel gaps and the upgrades that close them; for a dependency, it names the package that brings it in instead of a release. It never blocks or changes the install, gives up after 20 seconds, skips commands with options, URLs or shell syntax, a private index, and names that are also files or folders in the project, and needs `python3` 3.11 or newer (with an older one it says the check was skipped). (#945, thanks [@AdityaSreevatsaK](https://github.com/AdityaSreevatsaK))
